@@ -1,0 +1,34 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex">
+<meta name="referrer" content="no-referrer">
+<title>Anmeldung – App „Zentrale“</title>
+<style>
+  body { font: 17px/1.6 system-ui, sans-serif; max-width: 42rem; margin: 0 auto; padding: 2rem 1.2rem; color: #1c1e21; background: #fff; }
+  a { color: #0a58ca; }
+</style>
+</head>
+<body>
+<h1>Weiter zur Zentrale</h1>
+<p id="text">Diese Seite leitet die Meta-Anmeldung an das Programm „Zentrale“ auf diesem Computer weiter. Sie speichert nichts.</p>
+<p><a id="weiter" href="http://localhost:8700/" hidden>Weiter zur Zentrale</a></p>
+<noscript><p>Bitte JavaScript einschalten und die Anmeldung neu starten.</p></noscript>
+<script>
+  // Festes Ziel, nur bekannte Angaben: so lässt sich die Seite nicht als Umleitung auf fremde Adressen missbrauchen.
+  const alt = new URLSearchParams(location.search), neu = new URLSearchParams();
+  for (const k of ["code", "state", "error", "error_description"]) if (alt.has(k)) neu.set(k, alt.get(k));
+  if (neu.has("state") && (neu.has("code") || neu.has("error"))) {
+    const ziel = "http://localhost:8700/api/facebook/rueckruf?" + neu;
+    history.replaceState(null, "", location.pathname);  // Anmeldecode nicht im Verlauf stehen lassen
+    const a = document.getElementById("weiter");
+    a.href = ziel;
+    a.hidden = false;
+    document.getElementById("text").textContent = "Du wirst weitergeleitet. Passiert nichts, klicke auf den Link. Die Zentrale muss auf diesem Computer laufen.";
+    location.replace(ziel);
+  }
+</script>
+</body>
+</html>
